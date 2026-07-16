@@ -1,0 +1,16 @@
+# Credenciais e configuracao local — NUNCA versionar
+api/config/config.local.php
+api/config/mercadopago.local.php
+*.local.php
+.env
+.env.*
+
+# Chaves e certificados
+*.pem
+*.key
+*.pfx
+*.crt
+
+# Sistema
+.DS_Store
+Thumbs.db

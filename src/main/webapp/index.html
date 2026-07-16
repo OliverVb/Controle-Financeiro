@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinControl Pro - Controle Financeiro</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Sidebar -->
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <div class="logo">
+                <i class="fas fa-wallet"></i>
+                <span>FinControl Pro</span>
+            </div>
+            <button class="sidebar-toggle" id="sidebarToggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+        
+        <nav class="sidebar-nav">
+            <ul>
+                <li class="active">
+                    <a href="#" data-page="dashboard">
+                        <i class="fas fa-chart-pie"></i>
+                        <span>Dashboard</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="transactions">
+                        <i class="fas fa-exchange-alt"></i>
+                        <span>Transações</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="accounts-payable">
+                        <i class="fas fa-file-invoice-dollar"></i>
+                        <span>Contas a Pagar</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="accounts-receivable">
+                        <i class="fas fa-hand-holding-usd"></i>
+                        <span>Contas a Receber</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="budgets">
+                        <i class="fas fa-calculator"></i>
+                        <span>Orçamentos</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="goals">
+                        <i class="fas fa-bullseye"></i>
+                        <span>Metas</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="bank-accounts">
+                        <i class="fas fa-university"></i>
+                        <span>Contas Bancárias</span>
+                    </a>
+                </li>
+                <li>
+                    <a href="#" data-page="categories">
+                        <i class="fas fa-tags"></i>
+                        <span>Categorias</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
+        
+        <div class="sidebar-footer">
+            <div class="user-info">
+                <div class="user-avatar">
+                    <i class="fas fa-user"></i>
+                </div>
+                <div class="user-details">
+                    <span class="user-name">Fabricio & Raquel</span>
+                    <span class="user-role">Administrador</span>
+                </div>
+            </div>
+        </div>
+    </aside>
+    
+    <!-- Main Content -->
+    <main class="main-content">
+        <header class="top-header">
+            <div class="header-left">
+                <button class="mobile-menu-btn" id="mobileMenuBtn">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="pageTitle">Dashboard</h1>
+            </div>
+            <div class="header-right">
+                <div class="header-date">
+                    <i class="fas fa-calendar-alt"></i>
+                    <span id="currentDate"></span>
+                </div>
+                <button class="btn btn-primary" id="quickAddBtn">
+                    <i class="fas fa-plus"></i>
+                    <span>Nova Transação</span>
+                </button>
+            </div>
+        </header>
+        
+        <!-- Dashboard Page -->
+        <div class="page active" id="page-dashboard">
+            <!-- Summary Cards -->
+            <div class="summary-cards">
+                <div class="card summary-card income">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-up"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Receitas do Mês</span>
+                        <span class="card-value" id="totalIncome">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card summary-card expense">
+                    <div class="card-icon">
+                        <i class="fas fa-arrow-down"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Despesas do Mês</span>
+                        <span class="card-value" id="totalExpenses">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card summary-card balance">
+                    <div class="card-icon">
+                        <i class="fas fa-balance-scale"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Saldo do Mês</span>
+                        <span class="card-value" id="monthlyBalance">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="card summary-card total">
+                    <div class="card-icon">
+                        <i class="fas fa-piggy-bank"></i>
+                    </div>
+                    <div class="card-info">
+                        <span class="card-label">Saldo Total</span>
+                        <span class="card-value" id="totalBalance">R$ 0,00</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alerts Section -->
+            <div class="alerts-section" id="alertsSection" style="display: none;">
+                <div class="alert alert-warning">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <span id="alertMessage"></span>
+                </div>
+            </div>
+            
+            <!-- Dashboard Grid -->
+            <div class="dashboard-grid">
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-history"></i> Transações Recentes</h3>
+                        <a href="#" class="btn btn-link" data-page="transactions">Ver todas</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="transactions-list" id="recentTransactions">
+                            <div class="loading">Carregando...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Bank Accounts -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-university"></i> Contas Bancárias</h3>
+                        <a href="#" class="btn btn-link" data-page="bank-accounts">Ver todas</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="accounts-list" id="bankAccountsList">
+                            <div class="loading">Carregando...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Pending Bills -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-clock"></i> Contas a Vencer</h3>
+                        <a href="#" class="btn btn-link" data-page="accounts-payable">Ver todas</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="bills-list" id="pendingBills">
+                            <div class="loading">Carregando...</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Active Goals -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullseye"></i> Metas Ativas</h3>
+                        <a href="#" class="btn btn-link" data-page="goals">Ver todas</a>
+                    </div>
+                    <div class="card-body">
+                        <div class="goals-list" id="activeGoals">
+                            <div class="loading">Carregando...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Transactions Page -->
+        <div class="page" id="page-transactions">
+            <div class="page-header">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Período:</label>
+                        <input type="date" id="filterStartDate" class="form-control">
+                        <span>até</span>
+                        <input type="date" id="filterEndDate" class="form-control">
+                    </div>
+                    <div class="filter-group">
+                        <label>Tipo:</label>
+                        <select id="filterType" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="income">Receitas</option>
+                            <option value="expense">Despesas</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Categoria:</label>
+                        <select id="filterCategory" class="form-control">
+                            <option value="">Todas</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="applyFilters">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="newTransactionBtn">
+                    <i class="fas fa-plus"></i> Nova Transação
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <table class="data-table" id="transactionsTable">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Descrição</th>
+                                <th>Categoria</th>
+                                <th>Tipo</th>
+                                <th>Valor</th>
+                                <th>Responsável</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="7" class="loading">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Accounts Payable Page -->
+        <div class="page" id="page-accounts-payable">
+            <div class="page-header">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="filterPayableStatus" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="paid">Pagos</option>
+                            <option value="overdue">Vencidos</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="applyPayableFilters">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="newPayableBtn">
+                    <i class="fas fa-plus"></i> Nova Conta
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <table class="data-table" id="payablesTable">
+                        <thead>
+                            <tr>
+                                <th>Vencimento</th>
+                                <th>Descrição</th>
+                                <th>Fornecedor</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" class="loading">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Accounts Receivable Page -->
+        <div class="page" id="page-accounts-receivable">
+            <div class="page-header">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="filterReceivableStatus" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="pending">Pendentes</option>
+                            <option value="received">Recebidos</option>
+                            <option value="overdue">Vencidos</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="applyReceivableFilters">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="newReceivableBtn">
+                    <i class="fas fa-plus"></i> Nova Conta
+                </button>
+            </div>
+            
+            <div class="card">
+                <div class="card-body">
+                    <table class="data-table" id="receivablesTable">
+                        <thead>
+                            <tr>
+                                <th>Vencimento</th>
+                                <th>Descrição</th>
+                                <th>Cliente</th>
+                                <th>Valor</th>
+                                <th>Status</th>
+                                <th>Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr><td colspan="6" class="loading">Carregando...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Budgets Page -->
+        <div class="page" id="page-budgets">
+            <div class="page-header">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Mês:</label>
+                        <select id="filterBudgetMonth" class="form-control">
+                            <option value="1">Janeiro</option>
+                            <option value="2">Fevereiro</option>
+                            <option value="3">Março</option>
+                            <option value="4">Abril</option>
+                            <option value="5">Maio</option>
+                            <option value="6">Junho</option>
+                            <option value="7">Julho</option>
+                            <option value="8">Agosto</option>
+                            <option value="9">Setembro</option>
+                            <option value="10">Outubro</option>
+                            <option value="11">Novembro</option>
+                            <option value="12">Dezembro</option>
+                        </select>
+                    </div>
+                    <div class="filter-group">
+                        <label>Ano:</label>
+                        <input type="number" id="filterBudgetYear" class="form-control" value="2026">
+                    </div>
+                    <button class="btn btn-secondary" id="applyBudgetFilters">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="newBudgetBtn">
+                    <i class="fas fa-plus"></i> Novo Orçamento
+                </button>
+            </div>
+            
+            <div class="budgets-grid" id="budgetsGrid">
+                <div class="loading">Carregando...</div>
+            </div>
+        </div>
+        
+        <!-- Goals Page -->
+        <div class="page" id="page-goals">
+            <div class="page-header">
+                <div class="filters">
+                    <div class="filter-group">
+                        <label>Status:</label>
+                        <select id="filterGoalStatus" class="form-control">
+                            <option value="">Todos</option>
+                            <option value="active">Ativas</option>
+                            <option value="achieved">Alcançadas</option>
+                            <option value="cancelled">Canceladas</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-secondary" id="applyGoalFilters">
+                        <i class="fas fa-search"></i> Filtrar
+                    </button>
+                </div>
+                <button class="btn btn-primary" id="newGoalBtn">
+                    <i class="fas fa-plus"></i> Nova Meta
+                </button>
+            </div>
+            
+            <div class="goals-grid" id="goalsGrid">
+                <div class="loading">Carregando...</div>
+            </div>
+        </div>
+        
+        <!-- Bank Accounts Page -->
+        <div class="page" id="page-bank-accounts">
+            <div class="page-header">
+                <button class="btn btn-primary" id="newBankAccountBtn">
+                    <i class="fas fa-plus"></i> Nova Conta
+                </button>
+            </div>
+            
+            <div class="bank-accounts-grid" id="bankAccountsGrid">
+                <div class="loading">Carregando...</div>
+            </div>
+        </div>
+        
+        <!-- Categories Page -->
+        <div class="page" id="page-categories">
+            <div class="page-header">
+                <button class="btn btn-primary" id="newCategoryBtn">
+                    <i class="fas fa-plus"></i> Nova Categoria
+                </button>
+            </div>
+            
+            <div class="categories-grid" id="categoriesGrid">
+                <div class="loading">Carregando...</div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- Modal Template -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal" id="modal">
+            <div class="modal-header">
+                <h2 id="modalTitle">Título</h2>
+                <button class="modal-close" id="modalClose">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Content dynamically inserted -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Notification -->
+    <div class="toast-container" id="toastContainer"></div>
+    
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/components.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

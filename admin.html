@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel do Administrador — Controle de Finanças</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('fincontrol_theme');
+                var theme = saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+                document.documentElement.setAttribute('data-theme', theme);
+            } catch (e) {}
+        })();
+    </script>
+</head>
+<body>
+
+    <!-- Tela de acesso negado (some quando o admin é confirmado) -->
+    <div class="admin-gate" id="adminGate">
+        <div class="admin-gate-card">
+            <div class="spinner" id="adminGateSpinner"></div>
+            <div id="adminGateMessage" style="display:none;">
+                <i class="fas fa-lock" style="font-size:2rem;color:var(--danger);margin-bottom:12px;"></i>
+                <h2>Acesso restrito</h2>
+                <p id="adminGateText">Esta área é exclusiva para administradores.</p>
+                <a href="index.html" class="btn btn-primary" style="margin-top:16px;">Voltar ao sistema</a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Painel (só aparece após confirmar que é admin) -->
+    <div class="admin-app" id="adminApp" style="display:none;">
+        <header class="admin-header">
+            <div class="admin-header-brand">
+                <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+                <div>
+                    <h1>Painel do Administrador</h1>
+                    <span>Controle geral de usuários e assinaturas</span>
+                </div>
+            </div>
+            <div class="admin-header-actions">
+                <button class="theme-toggle" id="adminThemeToggle" title="Alternar tema">
+                    <i class="fas fa-moon icon-moon"></i>
+                    <i class="fas fa-sun icon-sun"></i>
+                </button>
+                <a href="index.html" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Voltar ao sistema</a>
+            </div>
+        </header>
+
+        <nav class="admin-tabs">
+            <button class="admin-tab active" data-tab="overview"><i class="fas fa-chart-pie"></i> Visão Geral</button>
+            <button class="admin-tab" data-tab="pending"><i class="fas fa-hourglass-half"></i> Pendentes <span class="admin-tab-badge" id="pendingBadge" style="display:none;">0</span></button>
+            <button class="admin-tab" data-tab="users"><i class="fas fa-users"></i> Usuários</button>
+            <button class="admin-tab" data-tab="audit"><i class="fas fa-clipboard-list"></i> Auditoria</button>
+        </nav>
+
+        <main class="admin-main">
+
+            <!-- Visão Geral -->
+            <section class="admin-panel active" id="panel-overview">
+                <div class="summary-cards" id="overviewCards">
+                    <div class="summary-card"><div class="label">Carregando…</div></div>
+                </div>
+
+                <div class="dash-overview-grid">
+                    <div class="rpt-card">
+                        <div class="rpt-card-header"><h4><i class="fas fa-user-clock" style="color:var(--warning)"></i> Usuários por status</h4></div>
+                        <div id="statusBreakdown"></div>
+                    </div>
+                    <div class="rpt-card">
+                        <div class="rpt-card-header"><h4><i class="fas fa-chart-line" style="color:var(--primary)"></i> Novos cadastros (14 dias)</h4></div>
+                        <div class="rpt-trend-wrap" style="height:220px;">
+                            <canvas id="signupsChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="page-section">
+                    <div class="section-header"><div><h3>Cadastros recentes</h3><p>Últimos 10 usuários</p></div></div>
+                    <div class="table-container">
+                        <table>
+                            <thead><tr><th>Nome</th><th>E-mail</th><th>Status</th><th>Cadastrado em</th></tr></thead>
+                            <tbody id="recentUsersBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Pendentes -->
+            <section class="admin-panel" id="panel-pending">
+                <div class="section-header">
+                    <div><h3>Pagamentos aguardando confirmação</h3><p>Confira o comprovante e o extrato antes de aprovar</p></div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Usuário</th><th>Plano</th><th>Valor</th><th>Enviado em</th><th>Comprovante</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="pendingBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Usuários -->
+            <section class="admin-panel" id="panel-users">
+                <div class="section-header">
+                    <div><h3>Todos os usuários</h3><p>Ative, desative ou estenda o acesso manualmente</p></div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr><th>Nome</th><th>E-mail</th><th>Status</th><th>Validade</th><th>Cadastrado em</th><th>Ações</th></tr>
+                        </thead>
+                        <tbody id="usersBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+            <!-- Auditoria -->
+            <section class="admin-panel" id="panel-audit">
+                <div class="section-header">
+                    <div><h3>Log de auditoria</h3><p>Toda ação administrativa fica registrada aqui</p></div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead><tr><th>Quando</th><th>Admin</th><th>Ação</th><th>Alvo</th><th>Detalhes</th></tr></thead>
+                        <tbody id="auditBody"></tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- Modal simples (estender prazo / recusar) -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 id="modalTitle">Modal</h3>
+                <button class="modal-close" onclick="Modal.close()">&times;</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script src="js/api.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,487 @@
+﻿================================================================================
+            DOCUMENTAÃ‡ÃƒO DO BANCO DE DADOS - FINCONTROL PRO
+                   Sistema ContÃ¡bil Profissional
+================================================================================
+
+Banco: MySQL (SEU_USUARIO_DB)
+Charset: utf8mb4
+Collation: utf8mb4_unicode_ci
+Host: SEU_HOST_MYSQL
+
+conexÃ£o (credenciais ficam em api/config/config.local.php â€” nunca versionar):
+<?php
+$dbConfig = [
+    'host' => 'SEU_HOST_MYSQL',
+    'user' => 'SEU_USUARIO_DB',
+    'password' => '***',   // ver config.local.php / variÃ¡veis de ambiente
+    'database' => 'SEU_USUARIO_DB',
+    'charset' => 'utf8mb4'
+];
+================================================================================
+                         TABELAS PRINCIPAIS
+================================================================================
+
+--------------------------------------------------------------------------------
+1. CATEGORIES - Categorias
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Armazena as categorias para classificaÃ§Ã£o de transaÃ§Ãµes
+
+| Campo  | Tipo         | DescriÃ§Ã£o              |
+|--------|--------------|------------------------|
+| id     | VARCHAR(36)  | Chave primÃ¡ria (UUID)  |
+| name   | VARCHAR(100) | Nome da categoria      |
+| icon   | VARCHAR(10)  | Emoji do Ã­cone         |
+| color  | VARCHAR(20)  | Cor hexadecimal        |
+
+Valores padrÃ£o:
+- 1: Moradia ðŸ  (#FF6B6B)
+- 2: AlimentaÃ§Ã£o ðŸ” (#4ECDC4)
+- 3: Transporte ðŸš— (#45B7D1)
+- 4: SaÃºde ðŸ’Š (#96CEB4)
+- 5: EducaÃ§Ã£o ðŸ“š (#FFEAA7)
+- 6: Lazer ðŸŽ® (#DDA0DD)
+- 7: ServiÃ§os ðŸ“± (#98D8C8)
+- 8: Outros ðŸ“¦ (#F7DC6F)
+
+--------------------------------------------------------------------------------
+2. TRANSACTIONS - TransaÃ§Ãµes
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Registra todas as receitas e despesas do sistema
+
+| Campo           | Tipo          | DescriÃ§Ã£o                              |
+|-----------------|---------------|----------------------------------------|
+| id              | VARCHAR(36)   | Chave primÃ¡ria                         |
+| description     | VARCHAR(255)  | DescriÃ§Ã£o da transaÃ§Ã£o                 |
+| amount          | DECIMAL(15,2) | Valor                                  |
+| type            | ENUM          | 'income' (receita) ou 'expense' (desp) |
+| category        | VARCHAR(36)   | FK â†’ categories                        |
+| date            | DATE          | Data da transaÃ§Ã£o                      |
+| paid_by         | ENUM          | 'fabricio', 'raquel' ou 'ambos'        |
+| cost_center     | VARCHAR(36)   | FK â†’ cost_centers                      |
+| bank_account    | VARCHAR(36)   | FK â†’ bank_accounts                     |
+| document_number | VARCHAR(50)   | NÃºmero do documento                    |
+| reconciled      | BOOLEAN       | Se foi conciliado                      |
+| notes           | TEXT          | ObservaÃ§Ãµes                            |
+| created_at      | TIMESTAMP     | Data de criaÃ§Ã£o                        |
+
+--------------------------------------------------------------------------------
+3. FIXED_EXPENSES - Contas Fixas
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Despesas mensais recorrentes (aluguel, internet, etc.)
+
+| Campo        | Tipo          | DescriÃ§Ã£o                       |
+|--------------|---------------|---------------------------------|
+| id           | VARCHAR(36)   | Chave primÃ¡ria                  |
+| description  | VARCHAR(255)  | DescriÃ§Ã£o                       |
+| amount       | DECIMAL(15,2) | Valor mensal                    |
+| category     | VARCHAR(36)   | FK â†’ categories                 |
+| due_day      | INT           | Dia de vencimento (1-31)        |
+| paid_by      | ENUM          | ResponsÃ¡vel pelo pagamento      |
+| cost_center  | VARCHAR(36)   | Centro de custo                 |
+| bank_account | VARCHAR(36)   | Conta bancÃ¡ria                  |
+| active       | BOOLEAN       | Se estÃ¡ ativa                   |
+| created_at   | TIMESTAMP     | Data de criaÃ§Ã£o                 |
+
+--------------------------------------------------------------------------------
+4. INSTALLMENTS - PrestaÃ§Ãµes/Parcelamentos
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Compras parceladas e financiamentos
+
+| Campo                  | Tipo          | DescriÃ§Ã£o                  |
+|------------------------|---------------|----------------------------|
+| id                     | VARCHAR(36)   | Chave primÃ¡ria             |
+| description            | VARCHAR(255)  | DescriÃ§Ã£o                  |
+| total_amount           | DECIMAL(15,2) | Valor total da compra      |
+| total_installments     | INT           | Total de parcelas          |
+| remaining_installments | INT           | Parcelas restantes         |
+| installment_amount     | DECIMAL(15,2) | Valor de cada parcela      |
+| category               | VARCHAR(36)   | FK â†’ categories            |
+| start_date             | DATE          | Data de inÃ­cio             |
+| next_due_date          | DATE          | PrÃ³ximo vencimento         |
+| paid_by                | ENUM          | ResponsÃ¡vel                |
+| cost_center            | VARCHAR(36)   | Centro de custo            |
+| bank_account           | VARCHAR(36)   | Conta bancÃ¡ria             |
+| created_at             | TIMESTAMP     | Data de criaÃ§Ã£o            |
+
+================================================================================
+                         TABELAS AVANÃ‡ADAS
+================================================================================
+
+--------------------------------------------------------------------------------
+5. COST_CENTERS - Centros de Custo
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Agrupa despesas por Ã¡rea/finalidade para anÃ¡lise gerencial
+
+| Campo       | Tipo         | DescriÃ§Ã£o                    |
+|-------------|--------------|------------------------------|
+| id          | VARCHAR(36)  | Chave primÃ¡ria               |
+| name        | VARCHAR(100) | Nome do centro de custo      |
+| description | VARCHAR(255) | DescriÃ§Ã£o                    |
+| code        | VARCHAR(20)  | CÃ³digo Ãºnico (ex: PES, CAS)  |
+| parent_id   | VARCHAR(36)  | Centro de custo pai (hierarq)|
+| active      | BOOLEAN      | Se estÃ¡ ativo                |
+| created_at  | TIMESTAMP    | Data de criaÃ§Ã£o              |
+
+Valores padrÃ£o:
+- cc1: Pessoal (PES) - Despesas pessoais e individuais
+- cc2: Casa (CAS) - Despesas da casa e moradia
+- cc3: VeÃ­culos (VEI) - Despesas com veÃ­culos
+- cc4: SaÃºde (SAU) - Despesas mÃ©dicas e saÃºde
+- cc5: EducaÃ§Ã£o (EDU) - Despesas com educaÃ§Ã£o
+- cc6: Lazer (LAZ) - Entretenimento e lazer
+- cc7: Investimentos (INV) - AplicaÃ§Ãµes e investimentos
+- cc8: EmergÃªncia (EME) - Fundo de emergÃªncia
+
+--------------------------------------------------------------------------------
+6. BANK_ACCOUNTS - Contas BancÃ¡rias
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Gerencia contas bancÃ¡rias, cartÃµes e caixa
+
+| Campo           | Tipo          | DescriÃ§Ã£o                           |
+|-----------------|---------------|-------------------------------------|
+| id              | VARCHAR(36)   | Chave primÃ¡ria                      |
+| name            | VARCHAR(100)  | Nome da conta                       |
+| bank_name       | VARCHAR(100)  | Nome do banco                       |
+| account_type    | ENUM          | Tipo da conta (ver abaixo)          |
+| initial_balance | DECIMAL(15,2) | Saldo inicial                       |
+| current_balance | DECIMAL(15,2) | Saldo atual                         |
+| credit_limit    | DECIMAL(15,2) | Limite de crÃ©dito (cartÃ£o)          |
+| closing_day     | INT           | Dia de fechamento da fatura         |
+| due_day         | INT           | Dia de vencimento da fatura         |
+| owner           | ENUM          | ProprietÃ¡rio                        |
+| color           | VARCHAR(20)   | Cor para identificaÃ§Ã£o visual       |
+| active          | BOOLEAN       | Se estÃ¡ ativa                       |
+| created_at      | TIMESTAMP     | Data de criaÃ§Ã£o                     |
+
+Tipos de conta (account_type):
+- checking: Conta corrente
+- savings: PoupanÃ§a
+- credit_card: CartÃ£o de crÃ©dito
+- investment: Investimento
+- cash: Dinheiro em espÃ©cie
+
+Valores padrÃ£o:
+- ba1: Conta Principal (Banco do Brasil) - checking
+- ba2: CartÃ£o Nubank - credit_card
+- ba3: PoupanÃ§a (Caixa) - savings
+- ba4: Carteira - cash
+
+--------------------------------------------------------------------------------
+7. BUDGETS - OrÃ§amentos
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Define limites de gastos por categoria/mÃªs
+
+| Campo       | Tipo          | DescriÃ§Ã£o                      |
+|-------------|---------------|--------------------------------|
+| id          | VARCHAR(36)   | Chave primÃ¡ria                 |
+| category    | VARCHAR(36)   | FK â†’ categories                |
+| cost_center | VARCHAR(36)   | Centro de custo                |
+| amount      | DECIMAL(15,2) | Valor orÃ§ado                   |
+| month       | INT           | MÃªs (1-12)                     |
+| year        | INT           | Ano                            |
+| owner       | ENUM          | ResponsÃ¡vel                    |
+| created_at  | TIMESTAMP     | Data de criaÃ§Ã£o                |
+
+Chave Ãºnica: (category, month, year, owner)
+- Garante apenas um orÃ§amento por categoria/mÃªs/pessoa
+
+--------------------------------------------------------------------------------
+8. ACCOUNTS_PAYABLE - Contas a Pagar
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Controla boletos e contas pendentes de pagamento
+
+| Campo           | Tipo          | DescriÃ§Ã£o                        |
+|-----------------|---------------|----------------------------------|
+| id              | VARCHAR(36)   | Chave primÃ¡ria                   |
+| description     | VARCHAR(255)  | DescriÃ§Ã£o                        |
+| amount          | DECIMAL(15,2) | Valor original                   |
+| due_date        | DATE          | Data de vencimento               |
+| paid_date       | DATE          | Data do pagamento (se pago)      |
+| paid_amount     | DECIMAL(15,2) | Valor pago (pode ter desconto)   |
+| category        | VARCHAR(36)   | FK â†’ categories                  |
+| cost_center     | VARCHAR(36)   | Centro de custo                  |
+| bank_account    | VARCHAR(36)   | Conta bancÃ¡ria                   |
+| supplier        | VARCHAR(255)  | Nome do fornecedor               |
+| document_number | VARCHAR(50)   | NÃºmero do documento              |
+| barcode         | VARCHAR(100)  | CÃ³digo de barras do boleto       |
+| status          | ENUM          | Status (ver abaixo)              |
+| recurrence      | ENUM          | Tipo de recorrÃªncia              |
+| paid_by         | ENUM          | ResponsÃ¡vel pelo pagamento       |
+| notes           | TEXT          | ObservaÃ§Ãµes                      |
+| created_at      | TIMESTAMP     | Data de criaÃ§Ã£o                  |
+
+Status possÃ­veis:
+- pending: Pendente de pagamento
+- paid: Pago
+- overdue: Vencido (atrasado)
+- cancelled: Cancelado
+
+RecorrÃªncia:
+- none: NÃ£o recorrente (Ãºnica vez)
+- monthly: Mensal
+- weekly: Semanal
+- yearly: Anual
+
+--------------------------------------------------------------------------------
+9. ACCOUNTS_RECEIVABLE - Contas a Receber
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Controla valores a receber (salÃ¡rios, rendas, etc.)
+
+| Campo           | Tipo          | DescriÃ§Ã£o                        |
+|-----------------|---------------|----------------------------------|
+| id              | VARCHAR(36)   | Chave primÃ¡ria                   |
+| description     | VARCHAR(255)  | DescriÃ§Ã£o                        |
+| amount          | DECIMAL(15,2) | Valor a receber                  |
+| due_date        | DATE          | Data prevista                    |
+| received_date   | DATE          | Data do recebimento              |
+| received_amount | DECIMAL(15,2) | Valor recebido                   |
+| category        | VARCHAR(36)   | FK â†’ categories                  |
+| cost_center     | VARCHAR(36)   | Centro de custo                  |
+| bank_account    | VARCHAR(36)   | Conta bancÃ¡ria                   |
+| customer        | VARCHAR(255)  | Cliente/Pagador                  |
+| document_number | VARCHAR(50)   | NÃºmero do documento              |
+| status          | ENUM          | Status (ver abaixo)              |
+| recurrence      | ENUM          | Tipo de recorrÃªncia              |
+| owner           | ENUM          | ResponsÃ¡vel                      |
+| notes           | TEXT          | ObservaÃ§Ãµes                      |
+| created_at      | TIMESTAMP     | Data de criaÃ§Ã£o                  |
+
+Status possÃ­veis:
+- pending: Pendente
+- received: Recebido
+- overdue: Vencido (atrasado)
+- cancelled: Cancelado
+
+--------------------------------------------------------------------------------
+10. FINANCIAL_GOALS - Metas Financeiras
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Define objetivos financeiros (economias, compras planejadas)
+
+| Campo          | Tipo          | DescriÃ§Ã£o                       |
+|----------------|---------------|---------------------------------|
+| id             | VARCHAR(36)   | Chave primÃ¡ria                  |
+| name           | VARCHAR(100)  | Nome da meta                    |
+| description    | TEXT          | DescriÃ§Ã£o detalhada             |
+| target_amount  | DECIMAL(15,2) | Valor alvo                      |
+| current_amount | DECIMAL(15,2) | Valor atual acumulado           |
+| deadline       | DATE          | Prazo final                     |
+| category       | VARCHAR(36)   | Categoria relacionada           |
+| priority       | ENUM          | 'low', 'medium' ou 'high'       |
+| status         | ENUM          | 'active', 'achieved', 'cancelled'|
+| owner          | ENUM          | ResponsÃ¡vel                     |
+| created_at     | TIMESTAMP     | Data de criaÃ§Ã£o                 |
+
+--------------------------------------------------------------------------------
+11. FINANCIAL_PROJECTIONS - ProjeÃ§Ãµes Financeiras
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: PrevisÃµes de receitas e despesas futuras
+
+| Campo       | Tipo          | DescriÃ§Ã£o                        |
+|-------------|---------------|----------------------------------|
+| id          | VARCHAR(36)   | Chave primÃ¡ria                   |
+| type        | ENUM          | 'income' ou 'expense'            |
+| description | VARCHAR(255)  | DescriÃ§Ã£o                        |
+| amount      | DECIMAL(15,2) | Valor projetado                  |
+| month       | INT           | MÃªs (1-12)                       |
+| year        | INT           | Ano                              |
+| category    | VARCHAR(36)   | FK â†’ categories                  |
+| cost_center | VARCHAR(36)   | Centro de custo                  |
+| probability | DECIMAL(5,2)  | Probabilidade % (0-100)          |
+| status      | ENUM          | 'projected', 'confirmed', 'cancelled' |
+| notes       | TEXT          | ObservaÃ§Ãµes                      |
+| created_at  | TIMESTAMP     | Data de criaÃ§Ã£o                  |
+
+--------------------------------------------------------------------------------
+12. BANK_RECONCILIATION - ConciliaÃ§Ã£o BancÃ¡ria
+--------------------------------------------------------------------------------
+DescriÃ§Ã£o: Importa extratos bancÃ¡rios para conciliar com transaÃ§Ãµes
+
+| Campo               | Tipo          | DescriÃ§Ã£o                      |
+|---------------------|---------------|--------------------------------|
+| id                  | VARCHAR(36)   | Chave primÃ¡ria                 |
+| bank_account        | VARCHAR(36)   | FK â†’ bank_accounts             |
+| transaction_date    | DATE          | Data da transaÃ§Ã£o              |
+| description         | VARCHAR(255)  | DescriÃ§Ã£o do extrato           |
+| amount              | DECIMAL(15,2) | Valor                          |
+| type                | ENUM          | 'credit' ou 'debit'            |
+| document_number     | VARCHAR(50)   | NÃºmero do documento            |
+| matched_transaction | VARCHAR(36)   | TransaÃ§Ã£o vinculada            |
+| status              | ENUM          | Status (ver abaixo)            |
+| import_batch        | VARCHAR(36)   | Lote de importaÃ§Ã£o             |
+| notes               | TEXT          | ObservaÃ§Ãµes                    |
+| created_at          | TIMESTAMP     | Data de criaÃ§Ã£o                |
+
+Status possÃ­veis:
+- pending: Aguardando conciliaÃ§Ã£o
+- matched: Conciliado com transaÃ§Ã£o
+- divergent: DivergÃªncia encontrada
+- ignored: Ignorado
+
+================================================================================
+                         VIEWS (RELATÃ“RIOS)
+================================================================================
+
+--------------------------------------------------------------------------------
+VW_MONTHLY_SUMMARY - Resumo Mensal
+--------------------------------------------------------------------------------
+Retorna: year, month, paid_by, total_income, total_expenses, balance
+
+Uso: Resumo consolidado de receitas e despesas por mÃªs e responsÃ¡vel
+
+--------------------------------------------------------------------------------
+VW_EXPENSES_BY_CATEGORY - Gastos por Categoria
+--------------------------------------------------------------------------------
+Retorna: category_id, category_name, category_icon, category_color,
+         year, month, paid_by, total_amount, transaction_count
+
+Uso: AnÃ¡lise de gastos agrupados por categoria
+
+================================================================================
+                    DIAGRAMA DE RELACIONAMENTOS
+================================================================================
+
+categories â†â”€â”€â”€â”¬â”€â”€â”€ transactions
+               â”œâ”€â”€â”€ fixed_expenses
+               â”œâ”€â”€â”€ installments
+               â”œâ”€â”€â”€ budgets
+               â”œâ”€â”€â”€ accounts_payable
+               â”œâ”€â”€â”€ accounts_receivable
+               â”œâ”€â”€â”€ financial_goals
+               â””â”€â”€â”€ financial_projections
+
+cost_centers â†â”€â”¬â”€â”€â”€ transactions
+               â”œâ”€â”€â”€ fixed_expenses
+               â”œâ”€â”€â”€ installments
+               â”œâ”€â”€â”€ budgets
+               â”œâ”€â”€â”€ accounts_payable
+               â””â”€â”€â”€ accounts_receivable
+
+bank_accounts â†â”¬â”€â”€â”€ transactions
+               â”œâ”€â”€â”€ fixed_expenses
+               â”œâ”€â”€â”€ installments
+               â”œâ”€â”€â”€ accounts_payable
+               â”œâ”€â”€â”€ accounts_receivable
+               â””â”€â”€â”€ bank_reconciliation
+
+================================================================================
+                         ÃNDICES DE PERFORMANCE
+================================================================================
+
+| Ãndice                          | Tabela             | Campo(s)        |
+|---------------------------------|--------------------|-----------------|
+| idx_transactions_date           | transactions       | date            |
+| idx_transactions_type           | transactions       | type            |
+| idx_transactions_paid_by        | transactions       | paid_by         |
+| idx_accounts_payable_due_date   | accounts_payable   | due_date        |
+| idx_accounts_payable_status     | accounts_payable   | status          |
+| idx_accounts_receivable_due_date| accounts_receivable| due_date        |
+| idx_budgets_period              | budgets            | year, month     |
+
+================================================================================
+                         VALORES ENUM
+================================================================================
+
+paid_by / owner:
+- 'fabricio' = Fabricio
+- 'raquel' = Raquel
+- 'ambos' = Ambos
+
+transaction type:
+- 'income' = Receita
+- 'expense' = Despesa
+
+account_type (bank_accounts):
+- 'checking' = Conta corrente
+- 'savings' = PoupanÃ§a
+- 'credit_card' = CartÃ£o de crÃ©dito
+- 'investment' = Investimento
+- 'cash' = Dinheiro em espÃ©cie
+
+status (accounts_payable):
+- 'pending' = Pendente
+- 'paid' = Pago
+- 'overdue' = Vencido
+- 'cancelled' = Cancelado
+
+status (accounts_receivable):
+- 'pending' = Pendente
+- 'received' = Recebido
+- 'overdue' = Vencido
+- 'cancelled' = Cancelado
+
+status (financial_goals):
+- 'active' = Ativa
+- 'achieved' = AlcanÃ§ada
+- 'cancelled' = Cancelada
+
+status (financial_projections):
+- 'projected' = Projetado
+- 'confirmed' = Confirmado
+- 'cancelled' = Cancelado
+
+status (bank_reconciliation):
+- 'pending' = Pendente
+- 'matched' = Conciliado
+- 'divergent' = Divergente
+- 'ignored' = Ignorado
+
+recurrence:
+- 'none' = NÃ£o recorrente
+- 'monthly' = Mensal
+- 'weekly' = Semanal
+- 'yearly' = Anual
+
+priority (financial_goals):
+- 'low' = Baixa
+- 'medium' = MÃ©dia
+- 'high' = Alta
+
+================================================================================
+                    COMANDOS SQL ÃšTEIS
+================================================================================
+
+-- Ver resumo do mÃªs atual
+SELECT * FROM vw_monthly_summary 
+WHERE year = YEAR(CURDATE()) AND month = MONTH(CURDATE());
+
+-- Contas vencidas
+SELECT * FROM accounts_payable 
+WHERE status = 'overdue' OR (status = 'pending' AND due_date < CURDATE());
+
+-- Gastos por categoria no mÃªs
+SELECT * FROM vw_expenses_by_category 
+WHERE year = YEAR(CURDATE()) AND month = MONTH(CURDATE());
+
+-- OrÃ§amento vs Realizado
+SELECT 
+    c.name AS categoria,
+    b.amount AS orcado,
+    COALESCE(SUM(t.amount), 0) AS realizado,
+    b.amount - COALESCE(SUM(t.amount), 0) AS diferenca
+FROM budgets b
+JOIN categories c ON b.category = c.id
+LEFT JOIN transactions t ON t.category = c.id 
+    AND YEAR(t.date) = b.year 
+    AND MONTH(t.date) = b.month
+    AND t.type = 'expense'
+WHERE b.year = YEAR(CURDATE()) AND b.month = MONTH(CURDATE())
+GROUP BY c.name, b.amount;
+
+-- ProjeÃ§Ã£o de saldo futuro
+SELECT 
+    year, month,
+    SUM(CASE WHEN type = 'income' THEN amount * probability/100 ELSE 0 END) AS receita_projetada,
+    SUM(CASE WHEN type = 'expense' THEN amount * probability/100 ELSE 0 END) AS despesa_projetada
+FROM financial_projections
+WHERE status != 'cancelled'
+GROUP BY year, month
+ORDER BY year, month;
+
+================================================================================
+                         FIM DA DOCUMENTAÃ‡ÃƒO
+================================================================================
+VersÃ£o: 2.0
+Data: 15/04/2026
+Sistema: FinControl Pro - Sistema ContÃ¡bil Profissional
+================================================================================
+
